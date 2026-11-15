@@ -187,7 +187,13 @@ func TestModuleIsolation(t *testing.T) {
 	}
 }
 
-// otherService 判断 import 是否指向另一个服务的 internal 包。
+// otherService 判断 import 是否指向另一个服务。
+//
+// 判定标准是 app/ 后的第一个路径段，**不区分是否落在 internal/ 下**：
+// 服务的公开装配面（provider.go / wire.go / conf/）同样不能被别的服务引用，
+// 否则 `mv app/<svc>` 出去就编译不过——"可拆分"的保证正是在这里断掉的。
+//
+// 组合根（cmd/）不在遍历范围内，因此它引用 app/<svc> 不受本规则限制。
 func otherService(imp string) (string, bool) {
 	const prefix = modulePath + "/app/"
 	rest, ok := strings.CutPrefix(imp, prefix)
@@ -195,8 +201,5 @@ func otherService(imp string) (string, bool) {
 		return "", false
 	}
 	parts := strings.SplitN(rest, "/", 2)
-	if len(parts) < 2 || !strings.Contains(parts[1], "internal/") {
-		return "", false
-	}
 	return parts[0], true
 }

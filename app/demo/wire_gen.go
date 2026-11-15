@@ -28,7 +28,7 @@ import (
 func Provide(cfg *conf.Config, srv *http.Server, db *gorm.DB, tm tx.TxManager, logger *slog.Logger) (*Module, error) {
 	demoRepo := data.NewDemoRepo(db)
 	settings := NewSettings(cfg)
-	usecase := biz.NewUsecase(demoRepo, tm, logger, settings)
+	usecase := biz.NewUsecase(demoRepo, tm, settings)
 	demoService := service.NewDemoService(usecase, logger)
 	module := server.New(srv, demoService)
 	demoModule := newModule(module)

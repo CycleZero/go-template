@@ -32,6 +32,13 @@ server:
     # CORS 白名单（精确匹配 Origin）。留空使用内置本地开发白名单：
     # http://localhost:3000 / :5173、tauri://localhost、http://tauri.localhost
     cors_allow_origins: []
+    # 可信反向代理的 CIDR 白名单。只有 TCP 对端命中这里，才采信
+    # X-Real-IP / X-Forwarded-For；否则一律用 TCP 对端地址。
+    # 这两个头客户端可随意伪造，留空（默认）= 谁都不信，直连场景的正确取值。
+    # 前面有 nginx / 网关 / Ingress 时填它们的网段，例如：
+    #   - "127.0.0.1/32"
+    #   - "10.0.0.0/8"
+    trusted_proxies: []
     pprof:
       # 性能分析：只在**独立端口**提供，绝不挂到业务端口（enable=true 但 port=0 会跳过）。
       # 它能读取进程内存（含堆上的令牌/密钥），生产请只监听本机或内网地址。

@@ -17,11 +17,11 @@ var _ = new(context.Context)
 
 const _ = http.SupportPackageIsVersion3
 
-const OperationDemoServiceCreateDemo = "/demo.v1.DemoService/CreateDemo"
-const OperationDemoServiceDeleteDemo = "/demo.v1.DemoService/DeleteDemo"
-const OperationDemoServiceGetDemo = "/demo.v1.DemoService/GetDemo"
-const OperationDemoServiceListDemos = "/demo.v1.DemoService/ListDemos"
-const OperationDemoServiceUpdateDemo = "/demo.v1.DemoService/UpdateDemo"
+const OperationDemoServiceCreateDemo = "/api.demo.v1.DemoService/CreateDemo"
+const OperationDemoServiceDeleteDemo = "/api.demo.v1.DemoService/DeleteDemo"
+const OperationDemoServiceGetDemo = "/api.demo.v1.DemoService/GetDemo"
+const OperationDemoServiceListDemos = "/api.demo.v1.DemoService/ListDemos"
+const OperationDemoServiceUpdateDemo = "/api.demo.v1.DemoService/UpdateDemo"
 
 type DemoServiceHTTPServer interface {
 	CreateDemo(context.Context, *CreateDemoRequest) (*Demo, error)

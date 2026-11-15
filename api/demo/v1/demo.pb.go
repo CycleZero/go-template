@@ -4,6 +4,11 @@
 // 	protoc        (unknown)
 // source: demo/v1/demo.proto
 
+// 包名约定：api.<svc>.<version>。
+// 加 api. 前缀是为了多服务共存时不撞名——合并 descriptor、生成单一
+// openapi.yaml、或在网关聚合路由时，demo.v1 这种短名很容易与别的服务
+// 或 common.v1 冲突；一旦对外发布再改包名属于破坏性变更。
+
 package v1
 
 import (
@@ -484,7 +489,7 @@ var File_demo_v1_demo_proto protoreflect.FileDescriptor
 
 const file_demo_v1_demo_proto_rawDesc = "" +
 	"\n" +
-	"\x12demo/v1/demo.proto\x12\ademo.v1\x1a\x1cgoogle/api/annotations.proto\"\xc1\x01\n" +
+	"\x12demo/v1/demo.proto\x12\vapi.demo.v1\x1a\x1cgoogle/api/annotations.proto\"\xc1\x01\n" +
 	"\x04Demo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -503,9 +508,9 @@ const file_demo_v1_demo_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\"C\n" +
 	"\x10ListDemosRequest\x12\x12\n" +
 	"\x04page\x18\x01 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\"}\n" +
-	"\x11ListDemosResponse\x12!\n" +
-	"\x04list\x18\x01 \x03(\v2\r.demo.v1.DemoR\x04list\x12\x14\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\"\x81\x01\n" +
+	"\x11ListDemosResponse\x12%\n" +
+	"\x04list\x18\x01 \x03(\v2\x11.api.demo.v1.DemoR\x04list\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
 	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"Y\n" +
@@ -516,16 +521,16 @@ const file_demo_v1_demo_proto_rawDesc = "" +
 	"\x11DeleteDemoRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x04R\x02id\".\n" +
 	"\x12DeleteDemoResponse\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage2\xb1\x03\n" +
-	"\vDemoService\x12M\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage2\xd9\x03\n" +
+	"\vDemoService\x12U\n" +
 	"\n" +
-	"CreateDemo\x12\x1a.demo.v1.CreateDemoRequest\x1a\r.demo.v1.Demo\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/demos\x12I\n" +
-	"\aGetDemo\x12\x17.demo.v1.GetDemoRequest\x1a\r.demo.v1.Demo\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/demos/{id}\x12U\n" +
-	"\tListDemos\x12\x19.demo.v1.ListDemosRequest\x1a\x1a.demo.v1.ListDemosResponse\"\x11\x82\xd3\xe4\x93\x02\v\x12\t/v1/demos\x12R\n" +
+	"CreateDemo\x12\x1e.api.demo.v1.CreateDemoRequest\x1a\x11.api.demo.v1.Demo\"\x14\x82\xd3\xe4\x93\x02\x0e:\x01*\"\t/v1/demos\x12Q\n" +
+	"\aGetDemo\x12\x1b.api.demo.v1.GetDemoRequest\x1a\x11.api.demo.v1.Demo\"\x16\x82\xd3\xe4\x93\x02\x10\x12\x0e/v1/demos/{id}\x12]\n" +
+	"\tListDemos\x12\x1d.api.demo.v1.ListDemosRequest\x1a\x1e.api.demo.v1.ListDemosResponse\"\x11\x82\xd3\xe4\x93\x02\v\x12\t/v1/demos\x12Z\n" +
 	"\n" +
-	"UpdateDemo\x12\x1a.demo.v1.UpdateDemoRequest\x1a\r.demo.v1.Demo\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\x1a\x0e/v1/demos/{id}\x12]\n" +
+	"UpdateDemo\x12\x1e.api.demo.v1.UpdateDemoRequest\x1a\x11.api.demo.v1.Demo\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\x1a\x0e/v1/demos/{id}\x12e\n" +
 	"\n" +
-	"DeleteDemo\x12\x1a.demo.v1.DeleteDemoRequest\x1a\x1b.demo.v1.DeleteDemoResponse\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/demos/{id}B\x1dZ\x1bgin-template/api/demo/v1;v1b\x06proto3"
+	"DeleteDemo\x12\x1e.api.demo.v1.DeleteDemoRequest\x1a\x1f.api.demo.v1.DeleteDemoResponse\"\x16\x82\xd3\xe4\x93\x02\x10*\x0e/v1/demos/{id}B\x1dZ\x1bgin-template/api/demo/v1;v1b\x06proto3"
 
 var (
 	file_demo_v1_demo_proto_rawDescOnce sync.Once
@@ -541,27 +546,27 @@ func file_demo_v1_demo_proto_rawDescGZIP() []byte {
 
 var file_demo_v1_demo_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_demo_v1_demo_proto_goTypes = []any{
-	(*Demo)(nil),               // 0: demo.v1.Demo
-	(*CreateDemoRequest)(nil),  // 1: demo.v1.CreateDemoRequest
-	(*GetDemoRequest)(nil),     // 2: demo.v1.GetDemoRequest
-	(*ListDemosRequest)(nil),   // 3: demo.v1.ListDemosRequest
-	(*ListDemosResponse)(nil),  // 4: demo.v1.ListDemosResponse
-	(*UpdateDemoRequest)(nil),  // 5: demo.v1.UpdateDemoRequest
-	(*DeleteDemoRequest)(nil),  // 6: demo.v1.DeleteDemoRequest
-	(*DeleteDemoResponse)(nil), // 7: demo.v1.DeleteDemoResponse
+	(*Demo)(nil),               // 0: api.demo.v1.Demo
+	(*CreateDemoRequest)(nil),  // 1: api.demo.v1.CreateDemoRequest
+	(*GetDemoRequest)(nil),     // 2: api.demo.v1.GetDemoRequest
+	(*ListDemosRequest)(nil),   // 3: api.demo.v1.ListDemosRequest
+	(*ListDemosResponse)(nil),  // 4: api.demo.v1.ListDemosResponse
+	(*UpdateDemoRequest)(nil),  // 5: api.demo.v1.UpdateDemoRequest
+	(*DeleteDemoRequest)(nil),  // 6: api.demo.v1.DeleteDemoRequest
+	(*DeleteDemoResponse)(nil), // 7: api.demo.v1.DeleteDemoResponse
 }
 var file_demo_v1_demo_proto_depIdxs = []int32{
-	0, // 0: demo.v1.ListDemosResponse.list:type_name -> demo.v1.Demo
-	1, // 1: demo.v1.DemoService.CreateDemo:input_type -> demo.v1.CreateDemoRequest
-	2, // 2: demo.v1.DemoService.GetDemo:input_type -> demo.v1.GetDemoRequest
-	3, // 3: demo.v1.DemoService.ListDemos:input_type -> demo.v1.ListDemosRequest
-	5, // 4: demo.v1.DemoService.UpdateDemo:input_type -> demo.v1.UpdateDemoRequest
-	6, // 5: demo.v1.DemoService.DeleteDemo:input_type -> demo.v1.DeleteDemoRequest
-	0, // 6: demo.v1.DemoService.CreateDemo:output_type -> demo.v1.Demo
-	0, // 7: demo.v1.DemoService.GetDemo:output_type -> demo.v1.Demo
-	4, // 8: demo.v1.DemoService.ListDemos:output_type -> demo.v1.ListDemosResponse
-	0, // 9: demo.v1.DemoService.UpdateDemo:output_type -> demo.v1.Demo
-	7, // 10: demo.v1.DemoService.DeleteDemo:output_type -> demo.v1.DeleteDemoResponse
+	0, // 0: api.demo.v1.ListDemosResponse.list:type_name -> api.demo.v1.Demo
+	1, // 1: api.demo.v1.DemoService.CreateDemo:input_type -> api.demo.v1.CreateDemoRequest
+	2, // 2: api.demo.v1.DemoService.GetDemo:input_type -> api.demo.v1.GetDemoRequest
+	3, // 3: api.demo.v1.DemoService.ListDemos:input_type -> api.demo.v1.ListDemosRequest
+	5, // 4: api.demo.v1.DemoService.UpdateDemo:input_type -> api.demo.v1.UpdateDemoRequest
+	6, // 5: api.demo.v1.DemoService.DeleteDemo:input_type -> api.demo.v1.DeleteDemoRequest
+	0, // 6: api.demo.v1.DemoService.CreateDemo:output_type -> api.demo.v1.Demo
+	0, // 7: api.demo.v1.DemoService.GetDemo:output_type -> api.demo.v1.Demo
+	4, // 8: api.demo.v1.DemoService.ListDemos:output_type -> api.demo.v1.ListDemosResponse
+	0, // 9: api.demo.v1.DemoService.UpdateDemo:output_type -> api.demo.v1.Demo
+	7, // 10: api.demo.v1.DemoService.DeleteDemo:output_type -> api.demo.v1.DeleteDemoResponse
 	6, // [6:11] is the sub-list for method output_type
 	1, // [1:6] is the sub-list for method input_type
 	1, // [1:1] is the sub-list for extension type_name

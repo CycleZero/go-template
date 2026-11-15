@@ -72,6 +72,13 @@ message HTTP {
   Pprof pprof = 3;
   // CORS 白名单（精确匹配 Origin）。为空时使用内置的本地开发白名单。
   repeated string cors_allow_origins = 4;
+  // 可信反向代理的 CIDR 白名单（如 10.0.0.0/8、127.0.0.1/32）。
+  //
+  // 只有 TCP 对端地址命中该列表时，才采信 X-Real-IP / X-Forwarded-For；
+  // 否则一律使用 TCP 对端地址——这两个请求头客户端可以随意伪造，
+  // 无条件采信会污染访问日志、审计与限流维度。
+  // 为空表示"不信任任何代理"，直连场景的正确取值。
+  repeated string trusted_proxies = 5;
 }
 
 message Pprof {

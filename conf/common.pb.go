@@ -503,8 +503,15 @@ type HTTP struct {
 	Pprof *Pprof                 `protobuf:"bytes,3,opt,name=pprof,proto3" json:"pprof,omitempty"`
 	// CORS 白名单（精确匹配 Origin）。为空时使用内置的本地开发白名单。
 	CorsAllowOrigins []string `protobuf:"bytes,4,rep,name=cors_allow_origins,json=corsAllowOrigins,proto3" json:"cors_allow_origins,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// 可信反向代理的 CIDR 白名单（如 10.0.0.0/8、127.0.0.1/32）。
+	//
+	// 只有 TCP 对端地址命中该列表时，才采信 X-Real-IP / X-Forwarded-For；
+	// 否则一律使用 TCP 对端地址——这两个请求头客户端可以随意伪造，
+	// 无条件采信会污染访问日志、审计与限流维度。
+	// 为空表示"不信任任何代理"，直连场景的正确取值。
+	TrustedProxies []string `protobuf:"bytes,5,rep,name=trusted_proxies,json=trustedProxies,proto3" json:"trusted_proxies,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *HTTP) Reset() {
@@ -561,6 +568,13 @@ func (x *HTTP) GetPprof() *Pprof {
 func (x *HTTP) GetCorsAllowOrigins() []string {
 	if x != nil {
 		return x.CorsAllowOrigins
+	}
+	return nil
+}
+
+func (x *HTTP) GetTrustedProxies() []string {
+	if x != nil {
+		return x.TrustedProxies
 	}
 	return nil
 }
@@ -798,12 +812,13 @@ const file_common_proto_rawDesc = "" +
 	"\bpassword\x18\x03 \x01(\tR\bpassword\"(\n" +
 	"\x06Server\x12\x1e\n" +
 	"\x04http\x18\x01 \x01(\v2\n" +
-	".conf.HTTPR\x04http\"\x7f\n" +
+	".conf.HTTPR\x04http\"\xa8\x01\n" +
 	"\x04HTTP\x12\x12\n" +
 	"\x04host\x18\x01 \x01(\tR\x04host\x12\x12\n" +
 	"\x04port\x18\x02 \x01(\rR\x04port\x12!\n" +
 	"\x05pprof\x18\x03 \x01(\v2\v.conf.PprofR\x05pprof\x12,\n" +
-	"\x12cors_allow_origins\x18\x04 \x03(\tR\x10corsAllowOrigins\"G\n" +
+	"\x12cors_allow_origins\x18\x04 \x03(\tR\x10corsAllowOrigins\x12'\n" +
+	"\x0ftrusted_proxies\x18\x05 \x03(\tR\x0etrustedProxies\"G\n" +
 	"\x05Pprof\x12\x16\n" +
 	"\x06enable\x18\x01 \x01(\bR\x06enable\x12\x12\n" +
 	"\x04host\x18\x02 \x01(\tR\x04host\x12\x12\n" +

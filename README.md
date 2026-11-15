@@ -21,6 +21,7 @@
 
 ```
 api/<svc>/v1/            对外契约（proto + 生成物），服务之间只认它
+                         proto 包名固定为 api.<svc>.<version>（如 api.demo.v1）
 conf/common.proto        进程级共享配置（Server/Log/Otel/Data/Security）
 app/<svc>/
 ├── provider.go          公开装配面：Module + ProviderSet（cmd 只能看到这里）
@@ -70,6 +71,9 @@ app/<svc>/internal/data       Repo 实现 + PO + 事务
 
 - `biz` 不出现 `*gorm.DB` / `*sql.Tx`，事务边界用 `tx.TxManager.WithTx`；
 - `data` 统一用 `tx.WithContext(ctx, db)`，自动复用 ctx 里的事务；
+- **错误日志单一出口**：`biz`/`service` 不记错误日志，统一由 `pkg/response.EncodeError`
+  输出（只有 5xx 记 Error，4xx 不写日志）——两处都记会产生重复日志，且 404 会被记成
+  Error 级别、制造告警噪声；
 - 无包级可变全局（中间件顺序写死在 `pkg/transport.NewMiddlewares`）；
 - 业务配置一律进 proto，禁止用 `os.Getenv` 读业务配置。
 
@@ -171,6 +175,8 @@ curl -X POST localhost:8000/v1/demos \
 - 环境变量只用于**部署覆盖**：`config.yaml` 里写成 `${KEY:default}` 的字段才能被
   `APP_KEY` 覆盖；禁止用 `os.Getenv` 读业务配置。
 - 安全配置 fail-closed：`security.require_auth=true` 且没有 `jwt_secret` 时启动失败。
+- `server.http.trusted_proxies`：可信反向代理 CIDR 白名单。只有 TCP 对端命中它，
+  才采信 `X-Real-IP` / `X-Forwarded-For`；留空（默认）表示谁都不信，直连场景的正确取值。
 
 ## 可观测性
 

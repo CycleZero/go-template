@@ -54,16 +54,19 @@ type Middlewares struct {
 
 // NewMiddlewares 按固定顺序装配中间件链。
 func NewMiddlewares(cfg *conf.Bootstrap, logger *slog.Logger) *Middlewares {
+	// 客户端 IP 解析策略只取决于服务端配置，构造期解析一次，调用期零分配。
+	resolver := newClientIPResolver(cfg.GetServer().GetHttp().GetTrustedProxies(), logger)
+
 	return &Middlewares{
 		chain: []middleware.Middleware{
 			recovery.Recovery(recovery.WithLogger(logger)), // panic → 500 统一信封
 			traceIDMiddleware(),                            // X-Request-ID 回写
-			metadataMiddleware(),                           // 请求元数据 → ctx
+			metadataMiddleware(resolver),                   // 请求元数据 → ctx
 			authMiddleware(cfg),                            // 网关身份头 / 本地 JWT
 		},
 		filters: []khttp.FilterFunc{
-			accessLogFilter(logger),        // 最外层：状态码、耗时、响应大小
-			traceFilter(cfg.ServiceName()), // OTel server span（同时回写请求 ID 头）
+			accessLogFilter(logger, resolver), // 最外层：状态码、耗时、响应大小
+			traceFilter(cfg.ServiceName()),    // OTel server span（同时回写请求 ID 头）
 			corsFilter(cfg.GetServer().GetHttp().GetCorsAllowOrigins()),
 		},
 	}
@@ -87,13 +90,13 @@ func traceIDMiddleware() middleware.Middleware {
 }
 
 // metadataMiddleware 为每个请求补充客户端 IP、UA、TraceID。
-func metadataMiddleware() middleware.Middleware {
+func metadataMiddleware(resolver *clientIPResolver) middleware.Middleware {
 	return func(next middleware.Handler) middleware.Handler {
 		return func(ctx context.Context, req any) (any, error) {
 			md := &common.RequestMetadata{TraceID: trace.TraceID(ctx)}
 			if r, ok := khttp.RequestFromServerContext(ctx); ok {
 				md.UserAgent = r.UserAgent()
-				md.ClientIP = clientIP(r)
+				md.ClientIP = resolver.clientIP(r)
 			}
 			return next(common.WithMetadata(ctx, md), req)
 		}
@@ -166,7 +169,7 @@ func resolveUserID(ctx context.Context, sec *conf.Security) (uint, error) {
 }
 
 // accessLogFilter 结构化访问日志；状态码/响应大小需要直接包 ResponseWriter。
-func accessLogFilter(logger *slog.Logger) khttp.FilterFunc {
+func accessLogFilter(logger *slog.Logger, resolver *clientIPResolver) khttp.FilterFunc {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
@@ -179,7 +182,7 @@ func accessLogFilter(logger *slog.Logger) khttp.FilterFunc {
 				"path", r.URL.Path,
 				"status", sw.statusCode(),
 				"cost_ms", time.Since(start).Milliseconds(),
-				"client_ip", clientIP(r),
+				"client_ip", resolver.clientIP(r),
 				"resp_size", sw.bytes,
 				"request_id", sw.Header().Get(response.HeaderRequestID),
 			)
@@ -267,21 +270,118 @@ func (w *statusWriter) statusCode() int {
 	return w.status
 }
 
-// clientIP 取客户端 IP（优先代理头，其次 RemoteAddr）。
-func clientIP(r *http.Request) string {
-	if ip := r.Header.Get("X-Real-IP"); ip != "" {
+// clientIPResolver 解析客户端 IP，代理头只在"对端可信"时才采信。
+//
+// 规则（fail-closed）：
+//   - TCP 对端不在 trusted_proxies 里 → 一律用对端地址，忽略一切代理头；
+//   - 在 trusted_proxies 里 → 采信 X-Real-IP，其次 X-Forwarded-For；
+//   - X-Forwarded-For 从右往左跳过可信代理，第一个不可信地址即真实客户端
+//     （多级代理下这样才不会被最左侧伪造值骗到）。
+//
+// 为什么不无条件读代理头：这两个头客户端可随意伪造，无条件采信会让
+// 访问日志、审计与限流维度全部失真。
+type clientIPResolver struct {
+	trusted []*net.IPNet
+}
+
+// newClientIPResolver 解析 CIDR 白名单。非法条目跳过并告警：
+// 结果是"该来源不被信任"，即回退到 TCP 对端地址——安全的失败方向。
+func newClientIPResolver(cidrs []string, logger *slog.Logger) *clientIPResolver {
+	r := &clientIPResolver{}
+	for _, raw := range cidrs {
+		cidr := strings.TrimSpace(raw)
+		if cidr == "" {
+			continue
+		}
+		// 允许直接写单个 IP（补成 /32 或 /128）
+		if !strings.Contains(cidr, "/") {
+			if ip := net.ParseIP(cidr); ip != nil {
+				if ip.To4() != nil {
+					cidr += "/32"
+				} else {
+					cidr += "/128"
+				}
+			}
+		}
+		_, ipNet, err := net.ParseCIDR(cidr)
+		if err != nil {
+			if logger != nil {
+				logger.Warn("trusted_proxies 含非法 CIDR，已忽略（该来源不会被信任）", "value", raw)
+			}
+			continue
+		}
+		r.trusted = append(r.trusted, ipNet)
+	}
+	return r
+}
+
+// contains 判断 IP 是否在可信代理白名单内。
+func (r *clientIPResolver) contains(ip net.IP) bool {
+	if r == nil || ip == nil {
+		return false
+	}
+	for _, n := range r.trusted {
+		if n.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
+// clientIP 返回用于日志/审计的客户端 IP 字符串。
+func (r *clientIPResolver) clientIP(req *http.Request) string {
+	if req == nil {
+		return ""
+	}
+
+	peer := remoteIP(req)
+	if peer == nil {
+		return req.RemoteAddr
+	}
+	// 对端不可信：代理头一律丢弃（否则任何人都能伪造来源 IP）
+	if !r.contains(peer) {
+		return peer.String()
+	}
+
+	if ip := parseIPCandidate(req.Header.Get("X-Real-IP")); ip != nil {
+		return ip.String()
+	}
+
+	// X-Forwarded-For 形如 "client, proxy1, proxy2"，从右往左找第一个不可信地址
+	parts := strings.Split(req.Header.Get("X-Forwarded-For"), ",")
+	for i := len(parts) - 1; i >= 0; i-- {
+		ip := parseIPCandidate(parts[i])
+		if ip == nil || r.contains(ip) {
+			continue
+		}
+		return ip.String()
+	}
+
+	return peer.String()
+}
+
+// remoteIP 取 TCP 对端地址。
+func remoteIP(req *http.Request) net.IP {
+	host, _, err := net.SplitHostPort(req.RemoteAddr)
+	if err != nil {
+		host = req.RemoteAddr
+	}
+	return net.ParseIP(strings.TrimSpace(host))
+}
+
+// parseIPCandidate 解析单个候选地址（兼容 "1.2.3.4" 与 "[::1]:8080"）。
+func parseIPCandidate(v string) net.IP {
+	v = strings.TrimSpace(v)
+	if v == "" {
+		return nil
+	}
+	if ip := net.ParseIP(v); ip != nil {
 		return ip
 	}
-	if ip := r.Header.Get("X-Forwarded-For"); ip != "" {
-		if first, _, ok := strings.Cut(ip, ","); ok {
-			return strings.TrimSpace(first)
-		}
-		return strings.TrimSpace(ip)
+	if host, _, err := net.SplitHostPort(v); err == nil {
+		return net.ParseIP(strings.TrimSpace(host))
 	}
-	if host, _, err := net.SplitHostPort(r.RemoteAddr); err == nil {
-		return host
-	}
-	return r.RemoteAddr
+	return nil
 }
 
 func parseUintHeader(v string) uint {

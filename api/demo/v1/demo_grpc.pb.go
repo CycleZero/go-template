@@ -4,6 +4,11 @@
 // - protoc             (unknown)
 // source: demo/v1/demo.proto
 
+// 包名约定：api.<svc>.<version>。
+// 加 api. 前缀是为了多服务共存时不撞名——合并 descriptor、生成单一
+// openapi.yaml、或在网关聚合路由时，demo.v1 这种短名很容易与别的服务
+// 或 common.v1 冲突；一旦对外发布再改包名属于破坏性变更。
+
 package v1
 
 import (
@@ -19,11 +24,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DemoService_CreateDemo_FullMethodName = "/demo.v1.DemoService/CreateDemo"
-	DemoService_GetDemo_FullMethodName    = "/demo.v1.DemoService/GetDemo"
-	DemoService_ListDemos_FullMethodName  = "/demo.v1.DemoService/ListDemos"
-	DemoService_UpdateDemo_FullMethodName = "/demo.v1.DemoService/UpdateDemo"
-	DemoService_DeleteDemo_FullMethodName = "/demo.v1.DemoService/DeleteDemo"
+	DemoService_CreateDemo_FullMethodName = "/api.demo.v1.DemoService/CreateDemo"
+	DemoService_GetDemo_FullMethodName    = "/api.demo.v1.DemoService/GetDemo"
+	DemoService_ListDemos_FullMethodName  = "/api.demo.v1.DemoService/ListDemos"
+	DemoService_UpdateDemo_FullMethodName = "/api.demo.v1.DemoService/UpdateDemo"
+	DemoService_DeleteDemo_FullMethodName = "/api.demo.v1.DemoService/DeleteDemo"
 )
 
 // DemoServiceClient is the client API for DemoService service.
@@ -254,7 +259,7 @@ func _DemoService_DeleteDemo_Handler(srv interface{}, ctx context.Context, dec f
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var DemoService_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "demo.v1.DemoService",
+	ServiceName: "api.demo.v1.DemoService",
 	HandlerType: (*DemoServiceServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

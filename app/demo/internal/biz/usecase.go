@@ -2,7 +2,6 @@ package biz
 
 import (
 	"context"
-	"log/slog"
 	"strings"
 
 	"gin-template/pkg/errs"
@@ -13,16 +12,21 @@ import (
 //
 // 事务边界在这里控制：Create/Update 通过 tx.WithTx 保证"读-改-写"原子，
 // 仓储层（data）用 tx.WithContext 透明复用同一个事务。
+//
+// 本层**不记错误日志**：错误统一由传输层的 ErrorEncoder 收口
+// （`pkg/response.EncodeError` 只对 5xx 记 Error，4xx 不写日志）。
+// 若在这里也记一遍，一次失败会产生两条日志，且 404 这类请求方错误会被
+// 记成 Error 级别、制造告警噪声。需要补充业务上下文时，用
+// `errs.Xxx(...).WithCause(err)` 把信息带进 cause，仍由单一出口输出。
 type Usecase struct {
 	repo     Repo
 	tm       tx.TxManager
-	logger   *slog.Logger
 	settings Settings
 }
 
 // NewUsecase 由 Wire 注入仓储接口、事务管理器与分页设置。
-func NewUsecase(repo Repo, tm tx.TxManager, logger *slog.Logger, settings Settings) *Usecase {
-	return &Usecase{repo: repo, tm: tm, logger: logger, settings: settings}
+func NewUsecase(repo Repo, tm tx.TxManager, settings Settings) *Usecase {
+	return &Usecase{repo: repo, tm: tm, settings: settings}
 }
 
 // Create 创建记录。
@@ -42,7 +46,6 @@ func (u *Usecase) Create(ctx context.Context, in CreateInput) (*Demo, error) {
 	if err := u.tm.WithTx(ctx, func(txCtx context.Context) error {
 		return u.repo.Create(txCtx, demo)
 	}); err != nil {
-		u.logger.ErrorContext(ctx, "创建 Demo 失败", "error", err)
 		return nil, wrapInternal("创建 Demo 失败", err)
 	}
 	return demo, nil
@@ -52,7 +55,6 @@ func (u *Usecase) Create(ctx context.Context, in CreateInput) (*Demo, error) {
 func (u *Usecase) GetByID(ctx context.Context, id uint64) (*Demo, error) {
 	demo, err := u.repo.GetByID(ctx, id)
 	if err != nil {
-		u.logger.ErrorContext(ctx, "获取 Demo 失败", "error", err, "id", id)
 		return nil, wrapInternal("查询 Demo 失败", err)
 	}
 	return demo, nil
@@ -64,7 +66,6 @@ func (u *Usecase) List(ctx context.Context, page, pageSize int) ([]*Demo, int64,
 
 	demos, total, err := u.repo.List(ctx, page, pageSize)
 	if err != nil {
-		u.logger.ErrorContext(ctx, "查询 Demo 列表失败", "error", err, "page", page, "page_size", pageSize)
 		return nil, 0, wrapInternal("查询 Demo 列表失败", err)
 	}
 	return demos, total, nil
@@ -92,7 +93,6 @@ func (u *Usecase) Update(ctx context.Context, id uint64, in UpdateInput) (*Demo,
 		return nil
 	})
 	if err != nil {
-		u.logger.ErrorContext(ctx, "更新 Demo 失败", "error", err, "id", id)
 		return nil, wrapInternal("更新 Demo 失败", err)
 	}
 	return updated, nil
@@ -101,7 +101,6 @@ func (u *Usecase) Update(ctx context.Context, id uint64, in UpdateInput) (*Demo,
 // Delete 删除记录。
 func (u *Usecase) Delete(ctx context.Context, id uint64) error {
 	if err := u.repo.Delete(ctx, id); err != nil {
-		u.logger.ErrorContext(ctx, "删除 Demo 失败", "error", err, "id", id)
 		return wrapInternal("删除 Demo 失败", err)
 	}
 	return nil

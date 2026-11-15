@@ -3,8 +3,6 @@ package biz_test
 import (
 	"context"
 	"errors"
-	"io"
-	"log/slog"
 	"net/http"
 	"sync"
 	"testing"
@@ -93,8 +91,7 @@ func newUsecase(t *testing.T) (*biz.Usecase, *fakeRepo, *fakeTx) {
 	t.Helper()
 	repo := newFakeRepo()
 	tx := &fakeTx{}
-	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	uc := biz.NewUsecase(repo, tx, logger, biz.Settings{DefaultPageSize: 10, MaxPageSize: 20})
+	uc := biz.NewUsecase(repo, tx, biz.Settings{DefaultPageSize: 10, MaxPageSize: 20})
 	return uc, repo, tx
 }
 

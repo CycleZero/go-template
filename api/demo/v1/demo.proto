@@ -1,6 +1,10 @@
 syntax = "proto3";
 
-package demo.v1;
+// 包名约定：api.<svc>.<version>。
+// 加 api. 前缀是为了多服务共存时不撞名——合并 descriptor、生成单一
+// openapi.yaml、或在网关聚合路由时，demo.v1 这种短名很容易与别的服务
+// 或 common.v1 冲突；一旦对外发布再改包名属于破坏性变更。
+package api.demo.v1;
 
 import "google/api/annotations.proto";
 
