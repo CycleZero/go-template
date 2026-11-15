@@ -23,7 +23,7 @@ func (r *RedisCache) Client() *redis.Client { return r.client }
 
 // NewRedisCache 创建 RedisCache 实例并验证连接。
 //
-// 与 pkg/infra.NewRedisClient 一致，在此集中挂载 OTel 追踪 Hook，
+// 与 NewRedisClient 一致，在此集中挂载 OTel 追踪 Hook，
 // 使缓存读写自动产生 span 与耗时指标，业务侧无感。
 func NewRedisCache(host string, port int, password string, db int) Cache {
 	return NewRedisCacheWithCredentials(host, port, "", password, db)

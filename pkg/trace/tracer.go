@@ -1,5 +1,5 @@
 // Package trace 初始化 OpenTelemetry TracerProvider（OTLP/HTTP 主动推送），
-// 并提供 Gin HTTP 与 go-redis 的埋点接入点。
+// 并提供 HTTP（otelhttp filter）与 go-redis 的埋点接入点。
 //
 // **始终安装 Provider**：即使没有配置 OTLP 端点，Init 也会装上 W3C 传播器与一个
 // 不采样、不导出的 Provider。原因是本项目的"请求 ID"就是链路 TraceID：

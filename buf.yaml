@@ -1,18 +1,24 @@
 version: v2
 
-# 模块根设为 internal：这样 proto 路径 conf/conf.proto 与其 package conf 一致
-# （buf 的 PACKAGE_DIRECTORY_MATCH 规则），同时保持 Kratos 的 internal/conf 目录约定。
-# 将来若新增 api/<service>/v1/*.proto，在这里再加一个 module 即可。
+# 模块划分与服务目录一一对应：新增服务只需加 api/<svc> 与 app/<svc>。
 modules:
-  - path: internal
+  - path: api
+  - path: conf
+  - path: app
+  - path: third_party
 
 lint:
   use:
     - STANDARD
   except:
-    # 配置包不是对外 API，不引入 v1 版本后缀
-    # （Kratos 官方 conf.proto 同样使用 package conf;）
+    # 配置包/内部包不引入 v1 版本后缀（与 Kratos 官方 conf.proto 一致）
     - PACKAGE_VERSION_SUFFIX
+    # 每个模块（api / conf / app）是独立根，配置包 file 直接位于模块根
+    - PACKAGE_DIRECTORY_MATCH
+    # 契约保持 Ergonomic：CreateDemo 直接返回 Demo，不强制 XxxResponse
+    - RPC_REQUEST_RESPONSE_UNIQUE
+    - RPC_REQUEST_STANDARD_NAME
+    - RPC_RESPONSE_STANDARD_NAME
 
 breaking:
   use:

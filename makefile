@@ -1,34 +1,68 @@
-BINARY_NAME := app
+BINARY_NAME := server
 BINARY_PATH := ./bin/${BINARY_NAME}
-MAIN_FILE_DIR := ./cmd/main
+MAIN_PKG    := ./cmd/server
 
-# protobuf 代码生成（配置结构定义 internal/conf/conf.proto）
-# 需安装 buf 与 protoc-gen-go：
+# 代码生成目标：
+#   api    api/<svc>/v1/*.proto  → *.pb.go / *_grpc.pb.go / *_http.pb.go（入库）
+#   config conf/*.proto + app/<svc>/conf/*.proto → *.pb.go（入库）
+#   wire   每个服务一个 injector（app/<svc>）+ 组合根（cmd/server）
+#
+# 工具链（一次性安装，版本与 go.mod 对齐）：
 #   go install github.com/bufbuild/buf/cmd/buf@latest
 #   go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
-config:
-	buf lint
-	buf generate
+#   go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+#   go install github.com/go-kratos/kratos/cmd/protoc-gen-go-http/v3@latest
+#   或直接复用 vcyuan 参考仓库的 tools 安装脚本
 
-# wire 依赖注入代码生成（go run 使用 go.mod 锁定的 wire 版本，无需预装 wire 二进制）
+.PHONY: api config wire build rebuild run tidy verify fmt lint migrate
+
+# 对外契约代码生成
+api:
+	buf lint
+	buf generate --template buf.gen.api.yaml
+
+# 配置结构代码生成（进程级 + 每服务）
+config:
+	buf generate --template buf.gen.conf.yaml
+	buf generate --template buf.gen.app.yaml
+
+# Wire 依赖注入代码生成（生成的 wire_gen.go 必须入库）
 wire:
-	go run -mod=mod github.com/google/wire/cmd/wire ${MAIN_FILE_DIR}
+	go run -mod=mod github.com/google/wire/cmd/wire ./app/demo ./cmd/server
 
 # 编译
 build:
-	go build -o ${BINARY_PATH} ${MAIN_FILE_DIR}
+	go build -o ${BINARY_PATH} ${MAIN_PKG}
 
-# 一键重新构建（config + wire + build）
-rebuild: config wire build
+# 一键重新构建（config + api + wire + build）
+rebuild: config api wire build
 
 # 编译至 Linux AMD64 平台
 build-linux:
-	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ${BINARY_PATH} ${MAIN_FILE_DIR}
+	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o ${BINARY_PATH} ${MAIN_PKG}
 
 # 运行
 run:
-	go run ${MAIN_FILE_DIR}
+	go run ${MAIN_PKG}
 
 # 安装依赖
 tidy:
 	go mod tidy
+
+# 格式化
+fmt:
+	gofmt -w .
+
+# 验收：格式 + 静态检查 + 测试 + 生成物漂移检查（本地与 CI 同一条命令）
+# 注意：-race 需要 cgo 与 C 编译器（gcc/clang）；Windows 请用 MinGW 或 WSL。
+verify: fmt
+	@test -z "$$(gofmt -l .)" || (echo "gofmt 有未格式化文件"; gofmt -l .; exit 1)
+	go vet ./...
+	go test -race -count=1 ./...
+	$(MAKE) config api wire
+	@git diff --exit-code -- . ':(exclude)go.sum' || (echo "生成物与源码不同步：请提交 make config api wire 的结果"; exit 1)
+
+# 数据库迁移（编号 SQL，禁止 AutoMigrate）
+migrate:
+	@test -n "$(DB_NAME)" || (echo "用法: make migrate DB_NAME=gin_template [DB_HOST=127.0.0.1 DB_PORT=3306 DB_USER=root DB_PASSWORD=xxx]"; exit 1)
+	mysql -h $${DB_HOST:-127.0.0.1} -P $${DB_PORT:-3306} -u $${DB_USER:-root} $${DB_PASSWORD:+-p$${DB_PASSWORD}} $${DB_NAME} < app/demo/migrations/001_init.sql

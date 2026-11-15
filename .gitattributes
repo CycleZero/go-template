@@ -6,5 +6,5 @@
 * text=auto eol=lf
 
 # 生成物在 GitHub 上折叠展示
-internal/conf/conf.pb.go linguist-generated=true
-cmd/main/wire_gen.go linguist-generated=true
+*.pb.go linguist-generated=true
+wire_gen.go linguist-generated=true
