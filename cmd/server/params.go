@@ -5,10 +5,10 @@ import (
 	"errors"
 	"time"
 
-	"gin-template/conf"
-	"gin-template/pkg/cache"
-	"gin-template/pkg/db"
-	"gin-template/pkg/transport"
+	"go-template/conf"
+	"go-template/pkg/cache"
+	"go-template/pkg/db"
+	"go-template/pkg/transport"
 
 	"github.com/redis/go-redis/v9"
 	"gorm.io/gorm"

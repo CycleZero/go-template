@@ -4,9 +4,9 @@ import (
 	"log/slog"
 	"time"
 
-	"gin-template/conf"
-	"gin-template/pkg/module"
-	"gin-template/pkg/transport"
+	"go-template/conf"
+	"go-template/pkg/module"
+	"go-template/pkg/transport"
 
 	"github.com/go-kratos/kratos/v3"
 	ktransport "github.com/go-kratos/kratos/v3/transport"

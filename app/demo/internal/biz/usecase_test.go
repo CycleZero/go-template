@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"gin-template/app/demo/internal/biz"
-	"gin-template/pkg/errs"
+	"go-template/app/demo/internal/biz"
+	"go-template/pkg/errs"
 )
 
 // fakeRepo 是零依赖的仓储替身（仅测试使用）。

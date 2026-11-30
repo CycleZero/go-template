@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"gin-template/app/demo/internal/biz"
-	"gin-template/pkg/tx"
+	"go-template/app/demo/internal/biz"
+	"go-template/pkg/tx"
 
 	"gorm.io/gorm"
 )

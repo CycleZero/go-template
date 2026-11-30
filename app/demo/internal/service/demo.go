@@ -11,9 +11,9 @@ import (
 	"context"
 	"log/slog"
 
-	v1 "gin-template/api/demo/v1"
-	"gin-template/app/demo/internal/biz"
-	"gin-template/pkg/common"
+	v1 "go-template/api/demo/v1"
+	"go-template/app/demo/internal/biz"
+	"go-template/pkg/common"
 )
 
 // DemoService 实现 v1.DemoServiceHTTPServer。

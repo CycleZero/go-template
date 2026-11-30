@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"gin-template/pkg/log"
+	"go-template/pkg/log"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"

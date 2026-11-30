@@ -11,11 +11,11 @@ import (
 	"strings"
 	"testing"
 
-	"gin-template/conf"
-	"gin-template/pkg/otelx"
-	"gin-template/pkg/response"
-	"gin-template/pkg/trace"
-	"gin-template/pkg/transport"
+	"go-template/conf"
+	"go-template/pkg/otelx"
+	"go-template/pkg/response"
+	"go-template/pkg/trace"
+	"go-template/pkg/transport"
 )
 
 // newTestServer 装配一个真实的 kratos http.Server（仅依赖内存，无需 DB/Redis）。

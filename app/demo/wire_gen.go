@@ -7,13 +7,13 @@
 package demo
 
 import (
-	"gin-template/app/demo/conf"
-	"gin-template/app/demo/internal/biz"
-	"gin-template/app/demo/internal/data"
-	"gin-template/app/demo/internal/server"
-	"gin-template/app/demo/internal/service"
-	"gin-template/pkg/tx"
 	"github.com/go-kratos/kratos/v3/transport/http"
+	"go-template/app/demo/conf"
+	"go-template/app/demo/internal/biz"
+	"go-template/app/demo/internal/data"
+	"go-template/app/demo/internal/server"
+	"go-template/app/demo/internal/service"
+	"go-template/pkg/tx"
 	"gorm.io/gorm"
 	"log/slog"
 )

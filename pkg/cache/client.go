@@ -6,7 +6,7 @@ import (
 	"net"
 	"strconv"
 
-	"gin-template/pkg/trace"
+	"go-template/pkg/trace"
 
 	"github.com/redis/go-redis/v9"
 )

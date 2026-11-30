@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"gin-template/pkg/errs"
-	"gin-template/pkg/tx"
+	"go-template/pkg/errs"
+	"go-template/pkg/tx"
 )
 
 // Usecase demo 业务编排。

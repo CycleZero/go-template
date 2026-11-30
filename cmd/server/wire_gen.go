@@ -7,14 +7,14 @@
 package main
 
 import (
-	"gin-template/app/demo"
-	conf2 "gin-template/app/demo/conf"
-	"gin-template/conf"
-	"gin-template/pkg/cache"
-	"gin-template/pkg/db"
-	"gin-template/pkg/transport"
-	"gin-template/pkg/tx"
 	"github.com/go-kratos/kratos/v3"
+	"go-template/app/demo"
+	conf2 "go-template/app/demo/conf"
+	"go-template/conf"
+	"go-template/pkg/cache"
+	"go-template/pkg/db"
+	"go-template/pkg/transport"
+	"go-template/pkg/tx"
 	"log/slog"
 )
 

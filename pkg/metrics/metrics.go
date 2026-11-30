@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"time"
 
-	"gin-template/pkg/otelx"
+	"go-template/pkg/otelx"
 
 	otelruntime "go.opentelemetry.io/contrib/instrumentation/runtime"
 	"go.opentelemetry.io/otel"

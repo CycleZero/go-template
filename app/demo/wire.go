@@ -6,12 +6,12 @@ package demo
 import (
 	"log/slog"
 
-	"gin-template/app/demo/conf"
-	"gin-template/app/demo/internal/biz"
-	"gin-template/app/demo/internal/data"
-	"gin-template/app/demo/internal/server"
-	"gin-template/app/demo/internal/service"
-	"gin-template/pkg/tx"
+	"go-template/app/demo/conf"
+	"go-template/app/demo/internal/biz"
+	"go-template/app/demo/internal/data"
+	"go-template/app/demo/internal/server"
+	"go-template/app/demo/internal/service"
+	"go-template/pkg/tx"
 
 	khttp "github.com/go-kratos/kratos/v3/transport/http"
 	"github.com/google/wire"

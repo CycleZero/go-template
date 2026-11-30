@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"gin-template/conf"
-	"gin-template/pkg/common"
-	"gin-template/pkg/errs"
-	"gin-template/pkg/log"
-	"gin-template/pkg/response"
-	"gin-template/pkg/trace"
+	"go-template/conf"
+	"go-template/pkg/common"
+	"go-template/pkg/errs"
+	"go-template/pkg/log"
+	"go-template/pkg/response"
+	"go-template/pkg/trace"
 
 	"github.com/go-kratos/kratos/v3/middleware"
 	"github.com/go-kratos/kratos/v3/middleware/recovery"

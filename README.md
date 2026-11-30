@@ -1,10 +1,10 @@
-# gin-template
+# go-template
 
 **单体部署、服务可拆分**的 Go 服务端骨架：目录与依赖形状对齐生产微服务仓库，
 但当前只跑一个进程。未来拆服务 = `mv app/<svc>` + 补一个 30 行 `main.go`，
 不需要改 internal 里任何代码。
 
-> 注意：`gin` 已完全移除（传输层换成 kratos `transport/http`），仓库名保留是历史原因。
+> 传输层使用 kratos `transport/http`（不依赖 gin）。
 
 ## 技术栈
 

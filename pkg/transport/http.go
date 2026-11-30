@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"time"
 
-	"gin-template/conf"
-	"gin-template/pkg/errs"
-	"gin-template/pkg/response"
+	"go-template/conf"
+	"go-template/pkg/errs"
+	"go-template/pkg/response"
 
 	khttp "github.com/go-kratos/kratos/v3/transport/http"
 )

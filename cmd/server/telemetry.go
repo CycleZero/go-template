@@ -4,11 +4,11 @@ import (
 	"os"
 	"time"
 
-	"gin-template/conf"
-	"gin-template/pkg/log"
-	"gin-template/pkg/metrics"
-	"gin-template/pkg/otelx"
-	"gin-template/pkg/trace"
+	"go-template/conf"
+	"go-template/pkg/log"
+	"go-template/pkg/metrics"
+	"go-template/pkg/otelx"
+	"go-template/pkg/trace"
 )
 
 // otelEndpoints 从 otel 配置派生三路端点。

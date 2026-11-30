@@ -6,13 +6,13 @@ package main
 import (
 	"log/slog"
 
-	"gin-template/app/demo"
-	democonf "gin-template/app/demo/conf"
-	"gin-template/conf"
-	"gin-template/pkg/cache"
-	"gin-template/pkg/db"
-	"gin-template/pkg/transport"
-	"gin-template/pkg/tx"
+	"go-template/app/demo"
+	democonf "go-template/app/demo/conf"
+	"go-template/conf"
+	"go-template/pkg/cache"
+	"go-template/pkg/db"
+	"go-template/pkg/transport"
+	"go-template/pkg/tx"
 
 	"github.com/go-kratos/kratos/v3"
 	"github.com/google/wire"

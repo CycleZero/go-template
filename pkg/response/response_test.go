@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"gin-template/pkg/errs"
+	"go-template/pkg/errs"
 
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 )

@@ -68,7 +68,7 @@ security:
 otel:
   endpoint: "${OTEL_ENDPOINT:}"                    # 如 http://127.0.0.1:4318
   insecure: "${OTEL_INSECURE:true}"                # 明文传输；endpoint 带 http:// 时自动为 true
-  service_name: "${OTEL_SERVICE_NAME:gin-template}"
+  service_name: "${OTEL_SERVICE_NAME:go-template}"
   service_version: "${OTEL_SERVICE_VERSION:v0.0.0}"
   environment: "${OTEL_ENVIRONMENT:development}"
   trace_sample_rate: "${OTEL_TRACE_SAMPLE_RATE:1.0}"      # 0.0-1.0，0 视为 1.0（全量）

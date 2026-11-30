@@ -1,4 +1,4 @@
-module gin-template
+module go-template
 
 go 1.27.1
 

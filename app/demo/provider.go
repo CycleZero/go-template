@@ -9,9 +9,9 @@
 package demo
 
 import (
-	"gin-template/app/demo/conf"
-	"gin-template/app/demo/internal/biz"
-	"gin-template/app/demo/internal/server"
+	"go-template/app/demo/conf"
+	"go-template/app/demo/internal/biz"
+	"go-template/app/demo/internal/server"
 
 	"github.com/google/wire"
 )

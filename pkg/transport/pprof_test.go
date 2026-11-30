@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"gin-template/conf"
-	"gin-template/pkg/transport"
+	"go-template/conf"
+	"go-template/pkg/transport"
 )
 
 func pprofConfig(enable bool, host string, port uint32) *conf.Bootstrap {

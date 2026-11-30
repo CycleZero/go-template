@@ -1,8 +1,8 @@
 package main
 
 import (
-	"gin-template/app/demo"
-	"gin-template/pkg/module"
+	"go-template/app/demo"
+	"go-template/pkg/module"
 )
 
 // newModuleSet 是**唯一的模块聚合缝**。

@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"gin-template/pkg/otelx"
+	"go-template/pkg/otelx"
 
 	oteltrace "go.opentelemetry.io/otel/trace"
 	collog "go.opentelemetry.io/proto/otlp/collector/logs/v1"

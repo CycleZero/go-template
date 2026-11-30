@@ -17,7 +17,7 @@ import (
 	"errors"
 	"fmt"
 
-	"gin-template/pkg/otelx"
+	"go-template/pkg/otelx"
 
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
